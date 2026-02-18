@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Editar Venta{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Editar Venta #{{ venta.venta_id }}</h3>
+
+<div class="card app-card">
+  <div class="card-body">
+    <form method="post" action="/ventas/{{ venta.venta_id }}/editar" class="row g-3">
+
+      <div class="col-12">
+        <label class="form-label">Cliente</label>
+        <select class="form-select" name="cliente_id" required>
+          {% for c in clientes %}
+            <option value="{{ c.cliente_id }}" {% if c.cliente_id == venta.cliente_id %}selected{% endif %}>
+              {{ c.nombres }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Fecha</label>
+        <input class="form-control" type="datetime-local" name="fecha" required
+               value="{{ venta.fecha.strftime('%Y-%m-%dT%H:%M') if venta.fecha else '' }}" />
+      </div>
+
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        <a class="btn btn-outline-secondary" href="/ventas/{{ venta.venta_id }}">Cancelar</a>
+      </div>
+
+    </form>
+  </div>
+</div>
+{% endblock %}

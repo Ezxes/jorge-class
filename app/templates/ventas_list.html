@@ -1,0 +1,100 @@
+{% extends "base.html" %} {% block title %}Ventas{% endblock %} {% block
+page_title %}Ventas{% endblock %} {% block page_hint %}Listado de ventas
+registradas{% endblock %} {% block top_action %}
+<a class="btn btn-primary btn-sm" href="/ventas/nueva">+ Nueva venta</a>
+{% endblock %} {% block content %}
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Listado</div>
+          <div class="panel-sub">Búsqueda por cliente</div>
+        </div>
+        <span class="pill">Total: {{ ventas|length }} ventas</span>
+      </div>
+
+      <div class="panel-body">
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <input
+              id="search"
+              class="form-control"
+              placeholder="Buscar por cliente..."
+            />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="ventasTable">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 90px">ID</th>
+                <th>Cliente</th>
+                <th style="width: 200px">Fecha</th>
+                <th style="width: 160px" class="text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in ventas %}
+              <tr>
+                <td class="fw-semibold">
+                  <a
+                    href="/ventas/{{ v.venta_id }}"
+                    class="text-decoration-none"
+                  >
+                    #{{ v.venta_id }}
+                  </a>
+                </td>
+                <td class="cliente-col">{{ v.cliente }}</td>
+                <td class="text-muted">
+                  {{ v.fecha.strftime("%Y-%m-%d %H:%M") if v.fecha else "" }}
+                </td>
+                <td class="text-end fw-semibold">
+                  ${{ "%.2f"|format(v.total or 0) }}
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">
+                  No hay ventas registradas todavía.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %} {% block scripts %}
+<script>
+  const search = document.getElementById("search");
+  const rows = document.querySelectorAll("#ventasTable tbody tr");
+
+  function filtrar() {
+    const q = (search.value || "").toLowerCase().trim();
+
+    rows.forEach((tr) => {
+      const cliente =
+        tr.querySelector(".cliente-col")?.innerText?.toLowerCase() || "";
+      tr.style.display = cliente.includes(q) ? "" : "none";
+    });
+  }
+
+  // 🔹 Filtro en tiempo real
+  search?.addEventListener("input", filtrar);
+
+  // 🔹 Leer ?q= desde la URL (buscador global)
+  const params = new URLSearchParams(window.location.search);
+  const qFromUrl = params.get("q");
+
+  if (qFromUrl && search) {
+    search.value = qFromUrl;
+    filtrar(); // aplicar filtro automático
+  }
+</script>
+{% endblock %}

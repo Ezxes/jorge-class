@@ -1,0 +1,72 @@
+{% extends "base.html" %} {% block title %}Nuevo producto{% endblock %} {% block
+content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h1 class="h3 mb-1">Nuevo producto</h1>
+    <div class="text-muted">Registrar un producto</div>
+  </div>
+  <a class="btn btn-outline-secondary" href="/productos">Volver</a>
+</div>
+
+<div class="card app-card">
+  <div class="card-body">
+    <form method="post" action="/productos/nuevo" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Empresa</label>
+        <select class="form-select" name="empresa_id" required>
+          <option value="" selected disabled>Seleccione...</option>
+          {% for e in empresas %}
+          <option value="{{ e.empresa_id }}">{{ e.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-8">
+        <label class="form-label">Nombre</label>
+        <input class="form-control" name="nombre" required />
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Descripción (opcional)</label>
+        <input class="form-control" name="descripcion" />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Precio</label>
+        <input
+          class="form-control"
+          name="precio"
+          type="number"
+          step="0.01"
+          required
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Stock</label>
+        <input
+          class="form-control"
+          name="stock"
+          type="number"
+          min="0"
+          value="0"
+          required
+        />
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Activo</label>
+        <select class="form-select" name="activo" required>
+          <option value="true" selected>Sí</option>
+          <option value="false">No</option>
+        </select>
+      </div>
+
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <a class="btn btn-outline-secondary" href="/productos">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

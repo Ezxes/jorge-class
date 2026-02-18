@@ -1,0 +1,153 @@
+{% extends "base.html" %} {% block title %}Nueva Venta{% endblock %} {% block
+content %}
+<div class="row g-3">
+  <div class="col-12">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <h3 class="mb-1">Nueva venta</h3>
+        <div class="text-muted">
+          Registra una venta seleccionando cliente y producto
+        </div>
+      </div>
+      <a class="btn btn-outline-secondary" href="/ventas">← Volver</a>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card app-card">
+      <div class="card-body">
+        <form
+          method="post"
+          action="/ventas/nueva"
+          class="row g-3"
+          id="ventaForm"
+        >
+          <div class="col-12">
+            <label class="form-label">Cliente</label>
+            <select class="form-select" name="cliente_id" required>
+              <option value="" selected disabled>
+                Seleccione un cliente...
+              </option>
+              {% for c in clientes %}
+              <option value="{{ c.cliente_id }}">{{ c.nombres }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Producto</label>
+            <select
+              class="form-select"
+              name="producto_id"
+              id="productoSelect"
+              required
+            >
+              <option value="" selected disabled>
+                Seleccione un producto...
+              </option>
+              {% for p in productos %}
+              <option
+                value="{{ p.producto_id }}"
+                data-precio="{{ p.precio }}"
+                data-stock="{{ p.stock }}"
+              >
+                {{ p.nombre }} — ${{ "%.2f"|format(p.precio) }} (Stock: {{
+                p.stock }})
+              </option>
+              {% endfor %}
+            </select>
+            <div class="form-text" id="stockHelp"></div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Cantidad</label>
+            <input
+              class="form-control"
+              type="number"
+              name="cantidad"
+              id="cantidadInput"
+              min="1"
+              value="1"
+              required
+            />
+            <div class="invalid-feedback">
+              Cantidad inválida (revisa stock).
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Total</label>
+            <input
+              class="form-control"
+              type="text"
+              id="totalPreview"
+              value="$0.00"
+              disabled
+            />
+          </div>
+
+          <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Guardar</button>
+            <a class="btn btn-outline-secondary" href="/ventas">Cancelar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card app-card">
+      <div class="card-body">
+        <h5 class="mb-2">Tips</h5>
+        <ul class="text-muted mb-0">
+          <li>El total se calcula automáticamente.</li>
+          <li>Se valida que la cantidad no supere el stock.</li>
+          <li>Luego agregamos múltiples productos por venta.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  const productoSelect = document.getElementById("productoSelect");
+  const cantidadInput = document.getElementById("cantidadInput");
+  const totalPreview = document.getElementById("totalPreview");
+  const stockHelp = document.getElementById("stockHelp");
+  const form = document.getElementById("ventaForm");
+
+  function calcTotal() {
+    const opt = productoSelect?.selectedOptions?.[0];
+    const precio = Number(opt?.dataset?.precio || 0);
+    const stock = Number(opt?.dataset?.stock || 0);
+    const cant = Number(cantidadInput?.value || 0);
+
+    // info stock
+    if (opt) {
+      stockHelp.innerText = `Stock disponible: ${stock}`;
+    } else {
+      stockHelp.innerText = "";
+    }
+
+    // validar cantidad vs stock
+    const ok = opt && cant >= 1 && cant <= stock;
+    cantidadInput.classList.toggle("is-invalid", !ok && cant > 0 && opt);
+
+    const total = precio * cant;
+    totalPreview.value = "$" + total.toFixed(2);
+    return ok;
+  }
+
+  productoSelect?.addEventListener("change", calcTotal);
+  cantidadInput?.addEventListener("input", calcTotal);
+
+  form?.addEventListener("submit", (e) => {
+    if (!calcTotal()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  });
+
+  calcTotal();
+</script>
+{% endblock %}

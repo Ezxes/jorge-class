@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Nuevo cliente{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h1 class="h3 mb-1">Nuevo cliente</h1>
+    <div class="text-muted">Registrar un cliente</div>
+  </div>
+  <a class="btn btn-outline-secondary" href="/clientes">Volver</a>
+</div>
+
+<div class="card app-card">
+  <div class="card-body">
+    <form method="post" action="/clientes/nuevo" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nombres</label>
+        <input class="form-control" name="nombres" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Apellidos</label>
+        <input class="form-control" name="apellidos" required />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Cédula</label>
+        <input class="form-control" name="cedula" required />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Teléfono</label>
+        <input class="form-control" name="telefono" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Email</label>
+        <input class="form-control" name="email" type="email" />
+      </div>
+      <div class="col-12">
+        <label class="form-label">Dirección</label>
+        <input class="form-control" name="direccion" />
+      </div>
+
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <a class="btn btn-outline-secondary" href="/clientes">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

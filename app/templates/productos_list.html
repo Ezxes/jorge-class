@@ -1,0 +1,100 @@
+{% extends "base.html" %} {% block title %}Productos{% endblock %} {% block
+page_title %}Productos{% endblock %} {% block page_hint %}Listado de productos
+registrados{% endblock %} {% block top_action %}
+<a class="btn btn-primary btn-sm" href="/productos/nuevo">+ Nuevo producto</a>
+{% endblock %} {% block content %}
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Listado</div>
+          <div class="panel-sub">Búsqueda por nombre</div>
+        </div>
+        <span class="pill">Total: {{ productos|length }} productos</span>
+      </div>
+
+      <div class="panel-body">
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <input
+              id="qProducto"
+              class="form-control"
+              placeholder="Buscar por nombre..."
+            />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="productosTable">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 90px">ID</th>
+                <th>Nombre</th>
+                <th style="width: 160px" class="text-end">Precio</th>
+                <th style="width: 220px" class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in productos %}
+              <tr>
+                <td class="fw-semibold">#{{ p.producto_id }}</td>
+                <td class="fw-semibold">{{ p.nombre }}</td>
+                <td class="text-end fw-semibold">
+                  ${{ "%.2f"|format(p.precio or 0) }}
+                </td>
+                <td class="text-end">
+                  <a
+                    class="btn btn-sm btn-outline-primary"
+                    href="/productos/{{ p.producto_id }}/editar"
+                  >
+                    Editar
+                  </a>
+
+                  <form
+                    method="post"
+                    action="/productos/{{ p.producto_id }}/eliminar"
+                    class="d-inline"
+                    onsubmit="
+                      return confirm(
+                        '¿Seguro que quieres ocultar este producto? (eliminación lógica)',
+                      );
+                    "
+                  >
+                    <button class="btn btn-sm btn-outline-danger" type="submit">
+                      Eliminar
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">
+                  No hay productos registrados todavía.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %} {% block scripts %}
+<script>
+  const qProducto = document.getElementById("qProducto");
+
+  qProducto?.addEventListener("input", () => {
+    const q = (qProducto.value || "").toLowerCase().trim();
+    const rows = document.querySelectorAll("#productosTable tbody tr");
+
+    rows.forEach((tr) => {
+      const txt = tr.innerText?.toLowerCase() || "";
+      tr.style.display = txt.includes(q) ? "" : "none";
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends "base.html" %} {% block title %}Dashboard - Sistema de Ventas{%
+endblock %} {% block head %}
+<!-- Chart.js (para gráficas reales) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %} {% block page_title %}Dashboard{% endblock %} {% block page_hint
+%}Resumen general del sistema{% endblock %} {% block top_action %}
+<a class="btn btn-primary btn-sm" href="/ventas">+ Nueva venta</a>
+
+<form
+  method="post"
+  action="/admin/reset/ventas"
+  class="d-inline"
+  onsubmit="
+    return confirm(
+      'Esto borrara TODAS las ventas (y sus detalles). ¿Continuar?',
+    );
+  "
+>
+  <button type="submit" class="btn btn-outline-danger btn-sm">
+    Reset ventas
+    <span class="badge bg-danger-subtle text-danger ms-1">admin</span>
+  </button>
+</form>
+{% endblock %} {% block content %}
+
+<!-- KPI -->
+<div class="row g-3 mt-1">
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="kpi-title">Ventas</div>
+      <div class="kpi-value">{{ resumen.ventas }}</div>
+      <div class="kpi-sub">Registros totales</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="kpi-title">Clientes</div>
+      <div class="kpi-value">{{ resumen.clientes }}</div>
+      <div class="kpi-sub">En base de datos</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="kpi-title">Productos</div>
+      <div class="kpi-value">{{ resumen.productos }}</div>
+      <div class="kpi-sub">Catálogo total</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="kpi-title">Estado</div>
+      <div class="kpi-value kpi-ok">OK</div>
+      <div class="kpi-sub">Servidor / BD</div>
+    </div>
+  </div>
+</div>
+
+<!-- GRÁFICAS -->
+<div class="row g-3 mt-1">
+  <div class="col-12 col-xl-8">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Ventas por día</div>
+          <div class="panel-sub">Últimos días</div>
+        </div>
+        <span class="pill">Actualizado</span>
+      </div>
+      <div class="panel-body">
+        <canvas id="chartVentasDia" height="115"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Top productos</div>
+          <div class="panel-sub">Más vendidos</div>
+        </div>
+        <span class="pill">Ranking</span>
+      </div>
+      <div class="panel-body">
+        <canvas id="chartTopProductos" height="140"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ÚLTIMAS VENTAS -->
+<div class="panel mt-3">
+  <div class="panel-head">
+    <div>
+      <div class="panel-title">Últimas ventas</div>
+      <div class="panel-sub">Actividad reciente</div>
+    </div>
+    <a class="btn btn-outline-primary btn-sm" href="/ventas">Ver todo</a>
+  </div>
+
+  <div class="panel-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 110px">ID</th>
+            <th>Cliente</th>
+            <th style="width: 170px">Fecha</th>
+            <th style="width: 140px" class="text-end">Total</th>
+            <th style="width: 110px" class="text-end">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if ventas_recientes %} {% for v in ventas_recientes %}
+          <tr>
+            <td class="fw-semibold">#{{ v.venta_id }}</td>
+            <td>{{ v.cliente_nombre }}</td>
+            <td class="text-muted">{{ v.fecha }}</td>
+            <td class="text-end fw-semibold">{{ v.total }}</td>
+            <td class="text-end">
+              <a
+                class="btn btn-sm btn-outline-secondary"
+                href="/ventas/{{ v.venta_id }}"
+                >Ver</a
+              >
+            </td>
+          </tr>
+          {% endfor %} {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">
+              Aún no hay ventas recientes para mostrar.
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %} {% block scripts %}
+<script type="application/json" id="ventas_labels_json">
+  {{ (ventas_labels or []) | tojson }}
+</script>
+<script type="application/json" id="ventas_data_json">
+  {{ (ventas_data or []) | tojson }}
+</script>
+<script type="application/json" id="top_labels_json">
+  {{ (top_labels or []) | tojson }}
+</script>
+<script type="application/json" id="top_data_json">
+  {{ (top_data or []) | tojson }}
+</script>
+
+<script>
+  function readJSON(id) {
+    const el = document.getElementById(id);
+    if (!el) return [];
+    try {
+      return JSON.parse(el.textContent || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  const vLabels = readJSON("ventas_labels_json");
+  const vData = readJSON("ventas_data_json");
+  const pLabels = readJSON("top_labels_json");
+  const pData = readJSON("top_data_json");
+
+  const ctx1 = document.getElementById("chartVentasDia");
+  if (ctx1) {
+    new Chart(ctx1, {
+      type: "line",
+      data: {
+        labels: vLabels.length ? vLabels : ["Sin datos"],
+        datasets: [
+          { data: vData.length ? vData : [0], tension: 0.35, fill: true },
+        ],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } },
+      },
+    });
+  }
+
+  const ctx2 = document.getElementById("chartTopProductos");
+  if (ctx2) {
+    new Chart(ctx2, {
+      type: "bar",
+      data: {
+        labels: pLabels.length ? pLabels : ["Sin datos"],
+        datasets: [{ data: pData.length ? pData : [0], borderWidth: 1 }],
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } },
+      },
+    });
+  }
+</script>
+{% endblock %}
